@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Search, Trash2 } from "lucide-react";
+import { Search, Trash2, FileSpreadsheet, Loader2, Send, Ban, FileCheck2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -53,6 +54,17 @@ export default function QuotesPanel() {
     onSuccess: () => (setOpenId(null), invalidate(), toast.success("Request deleted")),
     onError: (e) => toast.error(errorMessage(e)),
   });
+  const [exporting, setExporting] = useState(false);
+  const exportCsv = async () => {
+    setExporting(true);
+    try {
+      await api.downloadPath(`/admin/quotes/export.csv${qs ? `?${qs}` : ""}`, `vtr-quote-requests-${new Date().toISOString().slice(0, 10)}.csv`);
+    } catch (e) {
+      toast.error(errorMessage(e, "Export failed"));
+    } finally {
+      setExporting(false);
+    }
+  };
 
   return (
     <div className="space-y-5" data-testid="admin-quotes">
@@ -71,6 +83,12 @@ export default function QuotesPanel() {
         </Select>
         <label className="flex items-center gap-2 text-sm text-gray-600">From <Input type="date" className="h-10" value={from} onChange={(e) => setFrom(e.target.value)} data-testid="quotes-date-from" /></label>
         <label className="flex items-center gap-2 text-sm text-gray-600">To <Input type="date" className="h-10" value={to} onChange={(e) => setTo(e.target.value)} data-testid="quotes-date-to" /></label>
+      </div>
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-sm text-gray-500" data-testid="quotes-count">{list.data ? `${list.data.length} request${list.data.length === 1 ? "" : "s"}` : ""}</p>
+        <Button variant="outline" onClick={exportCsv} disabled={exporting || !list.data?.length} data-testid="quotes-export-button">
+          {exporting ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileSpreadsheet className="h-4 w-4 text-vtr-gold" />} Export CSV (current filters)
+        </Button>
       </div>
 
       {list.isPending ? <LoadingRows /> : list.isError ? <ErrorState error={list.error} testId="quotes-error" /> : !list.data.length ? (
@@ -136,6 +154,7 @@ export default function QuotesPanel() {
                   <h3 className="font-heading font-semibold mb-2">Attachments</h3>
                   <AttachmentList items={current.attachments} testId="quote-attachments" />
                 </div>
+                <ReportsBox quote={current} />
                 <div>
                   <h3 className="font-heading font-semibold mb-2">Private notes</h3>
                   <NotesBox notes={current.notes} pending={noteM.isPending} onAdd={(text) => noteM.mutateAsync({ id: current.id, text })} testId="quote-notes" />
@@ -150,6 +169,79 @@ export default function QuotesPanel() {
           ) : null}
         </SheetContent>
       </Sheet>
+    </div>
+  );
+}
+
+const REPORT_EMAIL: Record<string, string> = { sent: "Emailed", not_configured: "Not emailed (email setup required)", paused: "Not emailed (paused)", failed: "Email failed" };
+
+function ReportsBox({ quote }: { quote: Quote }) {
+  const api = useAdminApi();
+  const qc = useQueryClient();
+  const [file, setFile] = useState<File | null>(null);
+  const [message, setMessage] = useState("");
+  const [inputKey, setInputKey] = useState(0);
+  const send = useMutation({
+    mutationFn: () => {
+      const fd = new FormData();
+      fd.append("file", file as File);
+      if (message.trim()) fd.append("message", message.trim());
+      return api.upload<Quote>(`/admin/quotes/${quote.id}/reports`, fd);
+    },
+    onSuccess: (q) => {
+      qc.invalidateQueries({ queryKey: ["admin"] });
+      setFile(null);
+      setMessage("");
+      setInputKey((k) => k + 1);
+      const last = q.reports[q.reports.length - 1];
+      if (last?.email_status === "sent") toast.success(`Report link emailed to ${q.email}`);
+      else toast.warning(`Report saved, but the email was not sent (${REPORT_EMAIL[last?.email_status ?? ""] ?? last?.email_status}).`);
+    },
+    onError: (e) => toast.error(errorMessage(e)),
+  });
+  const revoke = useMutation({
+    mutationFn: (rid: string) => api.post<Quote>(`/admin/quotes/${quote.id}/reports/${rid}/revoke`),
+    onSuccess: () => (qc.invalidateQueries({ queryKey: ["admin"] }), toast.success("Link disabled")),
+    onError: (e) => toast.error(errorMessage(e)),
+  });
+  const now = new Date().toISOString();
+  return (
+    <div className="rounded-md border border-gray-200 bg-gray-50 p-4 space-y-3" data-testid="quote-reports">
+      <h3 className="font-heading font-semibold flex items-center gap-2"><FileCheck2 className="h-4 w-4 text-vtr-gold" /> Finished reports</h3>
+      {quote.reports.length ? (
+        <ul className="space-y-2">
+          {quote.reports.map((r) => {
+            const expired = r.expires_at < now;
+            const state = r.revoked ? "Disabled" : expired ? "Expired" : `Active until ${new Date(r.expires_at).toLocaleDateString()}`;
+            return (
+              <li key={r.id} className="rounded border border-gray-200 bg-white px-3 py-2 text-sm" data-testid={`report-item-${r.id}`}>
+                <div className="flex items-center gap-2">
+                  <span className="flex-1 truncate font-medium">{r.filename}</span>
+                  {!r.revoked && !expired ? (
+                    <Button size="sm" variant="ghost" className="text-red-600" disabled={revoke.isPending} onClick={() => window.confirm("Disable this download link? The customer will no longer be able to use it.") && revoke.mutate(r.id)} data-testid={`report-revoke-${r.id}`}>
+                      <Ban className="h-3.5 w-3.5" /> Disable link
+                    </Button>
+                  ) : null}
+                </div>
+                <p className="mt-1 text-xs text-gray-500" data-testid={`report-state-${r.id}`}>
+                  {state} · {REPORT_EMAIL[r.email_status] ?? r.email_status} · downloaded {r.download_count}×
+                </p>
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <p className="text-sm text-gray-500">No reports sent yet.</p>
+      )}
+      <div className="space-y-2 pt-2 border-t border-gray-200">
+        <p className="text-sm text-gray-700">Upload the finished report — {quote.email} gets a private download link (expires in 30 days).</p>
+        <Input key={inputKey} type="file" accept=".pdf,.docx,.doc,.xlsx,.xls,.zip,.png,.jpg,.jpeg" className="bg-white" onChange={(e) => setFile(e.target.files?.[0] ?? null)} data-testid="report-file-input" />
+        <Textarea rows={2} placeholder="Optional message to the customer" value={message} onChange={(e) => setMessage(e.target.value)} data-testid="report-message-input" />
+        <Button disabled={!file || send.isPending} onClick={() => send.mutate()} data-testid="report-send-button">
+          {send.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />} Upload & email link
+        </Button>
+        <p className="text-xs text-gray-500">PDF, Word, Excel, ZIP or images · max 25 MB</p>
+      </div>
     </div>
   );
 }

@@ -8,7 +8,7 @@ export const SITE = {
   website: "www.VTRNDT.com",
   websiteUrl: "https://www.vtrndt.com",
   /** Business phone — set to e.g. "(409) 555-0100" once available. null shows a placeholder. */
-  phone: null as string | null,
+  phone: "(409) 651-5084" as string | null,
   region: "Southeast Texas",
   serviceArea: "Beaumont, Port Arthur, Orange and surrounding industrial areas, with availability for projects outside the region.",
   yearsExperience: "13+",

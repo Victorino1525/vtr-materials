@@ -22,5 +22,11 @@ APIs: `/api/me`, `/api/admin/*`, `/api/users`, `/api/users/{id}/role` — all re
 BUSINESS_EMAIL, PUBLIC_EMAIL, BUSINESS_PHONE (empty → placeholder), PUBLIC_WEBSITE, SITE_URL (email links), EMAIL_FROM_NAME, EMAIL_REPLY_TO, EMERGENT_EMAIL_KEY, ADMIN_EMAIL, CLERK_* (managed).
 Content: `frontend/src/content/{site,services,industries}.ts`; service slugs mirrored in `backend/lib/catalog.py`.
 
+## Phase 2 features
+- Business phone `(409) 651-5084` (BUSINESS_PHONE env + site.ts default) → click-to-call in header, mobile menu, footer, contact.
+- Finished reports: admin uploads on a quote (`POST /api/admin/quotes/{id}/reports`, multipart `file` + optional `message`, max 25 MB) → customer emailed private link `/report/{token}` (token stored as sha256 `reports.token_hash`, 30-day expiry). Public `GET /api/reports/{token}` (info) and `/download`; 404 invalid, 410 expired/revoked. Revoke: `POST /api/admin/quotes/{id}/reports/{report_id}/revoke`. Download count tracked.
+- CSV export (respects current filters): `GET /api/admin/quotes/export.csv`, `GET /api/admin/demos/export.csv` (formula-injection safe, UTF-8 BOM).
+- Calendar: approving a demo sets `ics_token`; customer + Victor emails include "Add to calendar" link `/api/calendar/{token}.ics` (America/Chicago window start, 1 h). Admin can also download `/api/admin/demos/{id}/invite.ics`.
+
 ## Data model
 quotes / demos / messages: string `id`, unique `reference`, ISO-string `created_at`/`updated_at`, `status`, `notifications{business,customer}`, `notes[]` (quotes/demos), `attachments[]`.

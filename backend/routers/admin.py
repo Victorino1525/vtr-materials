@@ -1,21 +1,27 @@
 """Admin-only endpoints. Every route depends on require_admin (Clerk session + admin role from db)."""
 
+import csv
+import io
 import re
+import secrets
 import uuid
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from typing import Optional
 from urllib.parse import quote as urlquote
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Response
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Response, UploadFile
 
+from lib.catalog import DEMO_MODES, DEMO_TIMES, URGENCY, service_labels
+from lib.dates import today_iso
 from lib.db import db
-from lib.files import delete_files, read_file
-from lib.notify import notify_demo_status
+from lib.files import delete_files, read_file, store_report
+from lib.ics import build_ics
+from lib.notify import notify_demo_confirmed_business, notify_demo_status, notify_report
 from lib.roles import IN_ENV, RANK, ROLES, current_member, effective_role, require_admin
-from lib.settings import email_configured
+from lib.settings import email_configured, site_url
 from models.submissions import (ContactMessage, Demo, DemoAction, Me, MessageUpdate, NoteCreate, Overview,
                                 Quote, QuoteUpdate, RoleIn, TeamList, TeamUser)
-from routers.public import now_iso
+from routers.public import hash_token, now_iso
 
 router = APIRouter(prefix="/admin")
 users_router = APIRouter()
@@ -69,13 +75,95 @@ async def overview(_: dict = Depends(require_admin)):
 async def list_quotes(_: dict = Depends(require_admin), service: Optional[str] = None, status: Optional[str] = None,
                       date_from: Optional[str] = None, date_to: Optional[str] = None, q: Optional[str] = None,
                       limit: int = Query(200, ge=1, le=1000)):
+    docs = await db.quotes.find(_quote_filter(service, status, date_from, date_to, q), P).sort("created_at", -1).limit(limit).to_list(limit)
+    return [Quote(**d) for d in docs]
+
+
+def _quote_filter(service, status, date_from, date_to, q) -> dict:
     filt: dict = {**_date_range(date_from, date_to), **_search(q, ["full_name", "company", "email", "reference"])}
     if service:
         filt["services"] = service
     if status:
         filt["status"] = status
-    docs = await db.quotes.find(filt, P).sort("created_at", -1).limit(limit).to_list(limit)
-    return [Quote(**d) for d in docs]
+    return filt
+
+
+def _demo_filter(service, status, date_from, date_to, q) -> dict:
+    filt: dict = {**_date_range(date_from, date_to), **_search(q, ["full_name", "company", "email", "reference"])}
+    if status:
+        filt["status"] = status
+    if service:
+        filt["services"] = service
+    return filt
+
+
+def _cell(v) -> str:
+    s = "" if v is None else str(v)
+    return "'" + s if s[:1] in ("=", "+", "-", "@", "\t", "\r") else s  # block spreadsheet formula injection
+
+
+def _csv_response(rows: list[list], header: list[str], name: str) -> Response:
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    w.writerow(header)
+    for r in rows:
+        w.writerow([_cell(v) for v in r])
+    return Response(content="\ufeff" + buf.getvalue(), media_type="text/csv; charset=utf-8",
+                    headers={"Content-Disposition": f'attachment; filename="{name}"', "Cache-Control": "no-store"})
+
+
+@router.get("/quotes/export.csv")
+async def export_quotes(_: dict = Depends(require_admin), service: Optional[str] = None, status: Optional[str] = None,
+                        date_from: Optional[str] = None, date_to: Optional[str] = None, q: Optional[str] = None):
+    docs = await db.quotes.find(_quote_filter(service, status, date_from, date_to, q), P).sort("created_at", -1).to_list(10000)
+    header = ["Reference", "Submitted (UTC)", "Status", "Full name", "Company", "Email", "Phone", "Services", "Project location",
+              "Preferred date", "Est. components/welds", "Urgency", "Specifications", "Description", "Attachments", "Reports sent", "Private notes"]
+    rows = [[d["reference"], d["created_at"][:16].replace("T", " "), d["status"], d["full_name"], d["company"], d["email"], d["phone"],
+             "; ".join(service_labels(d["services"])), d["project_location"], d.get("preferred_date"), d.get("estimated_quantity"),
+             URGENCY.get(d.get("urgency") or "", ""), d.get("specifications"), d["project_description"],
+             len(d.get("attachments", [])), len(d.get("reports", [])), " | ".join(n["text"] for n in d.get("notes", []))] for d in docs]
+    return _csv_response(rows, header, f"vtr-quote-requests-{today_iso()}.csv")
+
+
+@router.get("/demos/export.csv")
+async def export_demos(_: dict = Depends(require_admin), service: Optional[str] = None, status: Optional[str] = None,
+                       date_from: Optional[str] = None, date_to: Optional[str] = None, q: Optional[str] = None):
+    docs = await db.demos.find(_demo_filter(service, status, date_from, date_to, q), P).sort("created_at", -1).to_list(10000)
+    header = ["Reference", "Submitted (UTC)", "Status", "Full name", "Company", "Email", "Phone", "Services", "Requested date",
+              "Requested time", "Format", "Location", "Confirmed date", "Confirmed time", "Proposed date", "Proposed time", "Comments", "Private notes"]
+    rows = [[d["reference"], d["created_at"][:16].replace("T", " "), d["status"], d["full_name"], d["company"], d["email"], d["phone"],
+             "; ".join(service_labels(d["services"])), d["preferred_date"], DEMO_TIMES.get(d["preferred_time"], d["preferred_time"]),
+             DEMO_MODES.get(d["mode"], d["mode"]), d["location"], d.get("confirmed_date"), DEMO_TIMES.get(d.get("confirmed_time") or "", ""),
+             d.get("proposed_date"), DEMO_TIMES.get(d.get("proposed_time") or "", ""), d.get("comments"),
+             " | ".join(n["text"] for n in d.get("notes", []))] for d in docs]
+    return _csv_response(rows, header, f"vtr-demo-requests-{today_iso()}.csv")
+
+
+# ---------- Finished reports ----------
+@router.post("/quotes/{rid}/reports", response_model=Quote)
+async def upload_report(rid: str, file: UploadFile = File(...), message: Optional[str] = Form(default=None),
+                        _: dict = Depends(require_admin)):
+    doc = await _get(db.quotes, rid)
+    base = site_url()
+    if not base:
+        raise HTTPException(status_code=503, detail="SITE_URL is not configured, so a download link cannot be created.")
+    msg = (message or "").strip()[:1000] or None
+    stored = await store_report(file, doc["reference"])
+    token = secrets.token_urlsafe(32)
+    now = datetime.now(timezone.utc)
+    rep = {"id": str(uuid.uuid4()), **stored, "token_hash": hash_token(token), "created_at": now.isoformat(),
+           "expires_at": (now + timedelta(days=30)).isoformat(), "revoked": False, "email_status": "pending", "download_count": 0}
+    rep["email_status"] = await notify_report(doc, rep, f"{base}/report/{token}", msg)
+    await db.quotes.update_one({"id": rid}, {"$push": {"reports": rep}, "$set": {"updated_at": now_iso()}})
+    return Quote(**await _get(db.quotes, rid))
+
+
+@router.post("/quotes/{rid}/reports/{report_id}/revoke", response_model=Quote)
+async def revoke_report(rid: str, report_id: str, _: dict = Depends(require_admin)):
+    res = await db.quotes.update_one({"id": rid, "reports.id": report_id}, {"$set": {"reports.$.revoked": True, "updated_at": now_iso()}})
+    if res.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Not found")
+    return Quote(**await _get(db.quotes, rid))
 
 
 async def _get(collection, rid: str) -> dict:
@@ -120,14 +208,19 @@ async def delete_quote(rid: str, _: dict = Depends(require_admin)):
 # ---------- Demos ----------
 @router.get("/demos", response_model=list[Demo])
 async def list_demos(_: dict = Depends(require_admin), status: Optional[str] = None, service: Optional[str] = None,
-                     q: Optional[str] = None, limit: int = Query(200, ge=1, le=1000)):
-    filt: dict = _search(q, ["full_name", "company", "email", "reference"])
-    if status:
-        filt["status"] = status
-    if service:
-        filt["services"] = service
-    docs = await db.demos.find(filt, P).sort("created_at", -1).limit(limit).to_list(limit)
+                     q: Optional[str] = None, date_from: Optional[str] = None, date_to: Optional[str] = None,
+                     limit: int = Query(200, ge=1, le=1000)):
+    docs = await db.demos.find(_demo_filter(service, status, date_from, date_to, q), P).sort("created_at", -1).limit(limit).to_list(limit)
     return [Demo(**d) for d in docs]
+
+
+@router.get("/demos/{rid}/invite.ics")
+async def demo_invite(rid: str, _: dict = Depends(require_admin)):
+    d = await _get(db.demos, rid)
+    if d["status"] != "approved":
+        raise HTTPException(status_code=409, detail="Only approved demos have a calendar invite")
+    return Response(content=build_ics(d), media_type="text/calendar; charset=utf-8",
+                    headers={"Content-Disposition": f'attachment; filename="{d["reference"]}.ics"'})
 
 
 @router.post("/demos/{rid}/action", response_model=Demo)
@@ -135,6 +228,7 @@ async def demo_action(rid: str, body: DemoAction, _: dict = Depends(require_admi
     doc = await _get(db.demos, rid)
     upd: dict = {"admin_message": (body.message or "").strip() or None, "updated_at": now_iso()}
     if body.action == "approve":
+        upd.update(ics_token=doc.get("ics_token") or secrets.token_urlsafe(24))
         upd.update(status="approved", confirmed_date=doc.get("proposed_date") if doc["status"] == "proposed" and doc.get("proposed_date") else doc["preferred_date"],
                    confirmed_time=doc.get("proposed_time") if doc["status"] == "proposed" and doc.get("proposed_time") else doc["preferred_time"])
     elif body.action == "decline":
@@ -145,7 +239,10 @@ async def demo_action(rid: str, body: DemoAction, _: dict = Depends(require_admi
         upd.update(status="proposed", proposed_date=body.proposed_date, proposed_time=body.proposed_time)
     await db.demos.update_one({"id": rid}, {"$set": upd})
     doc = await _get(db.demos, rid)
-    email_status = await notify_demo_status(doc)
+    cal = f"{site_url()}/api/calendar/{doc['ics_token']}.ics" if (doc["status"] == "approved" and site_url() and doc.get("ics_token")) else None
+    email_status = await notify_demo_status(doc, cal)
+    if doc["status"] == "approved":
+        await notify_demo_confirmed_business(doc, cal)
     await db.demos.update_one({"id": rid}, {"$set": {"last_update_email": email_status}})
     return Demo(**{**doc, "last_update_email": email_status})
 

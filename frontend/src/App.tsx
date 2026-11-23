@@ -12,6 +12,7 @@ import Quote from "@/pages/Quote";
 import Demo from "@/pages/Demo";
 import Confirmation from "@/pages/Confirmation";
 import Privacy from "@/pages/Privacy";
+import ReportDownload from "@/pages/ReportDownload";
 import NotFound from "@/pages/NotFound";
 import { SignInPage, SignUpPage } from "@/pages/AuthPages";
 import AdminPage from "@/pages/admin/AdminPage";
@@ -40,6 +41,7 @@ export default function App() {
           <Route path="/demo" element={<Demo />} />
           <Route path="/confirmation" element={<Confirmation />} />
           <Route path="/privacy" element={<Privacy />} />
+          <Route path="/report/:token" element={<ReportDownload />} />
           <Route path="*" element={<NotFound />} />
         </Route>
         <Route element={<AuthArea />}>

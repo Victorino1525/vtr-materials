@@ -54,6 +54,29 @@ async def store_uploads(files: list[UploadFile], kind: str, reference: str) -> l
     return out
 
 
+MAX_REPORT_BYTES = 25 * 1024 * 1024
+REPORT_EXT = {".pdf", ".docx", ".xlsx", ".doc", ".xls", ".zip", ".png", ".jpg", ".jpeg"}
+_SIGNATURES[".zip"] = (b"PK",)
+
+
+async def store_report(f: UploadFile, reference: str) -> dict:
+    name = _safe_name(f.filename or "report.pdf")
+    ext = PurePath(name).suffix.lower()
+    if ext not in REPORT_EXT:
+        raise HTTPException(status_code=422, detail=f"Report file type not allowed: {name}")
+    data = await f.read(MAX_REPORT_BYTES + 1)
+    if len(data) > MAX_REPORT_BYTES:
+        raise HTTPException(status_code=422, detail="Report too large (max 25 MB)")
+    if not data:
+        raise HTTPException(status_code=422, detail="Report file is empty")
+    sigs = _SIGNATURES.get(ext)
+    if sigs and not any(data.startswith(s) for s in sigs):
+        raise HTTPException(status_code=422, detail="File content does not match its type")
+    ctype = f.content_type or "application/octet-stream"
+    fid = await bucket.upload_from_stream(name, data, metadata={"kind": "report", "reference": reference, "content_type": ctype})
+    return {"file_id": str(fid), "filename": name, "size": len(data), "content_type": ctype}
+
+
 async def read_file(file_id: str) -> tuple[bytes, str, str]:
     try:
         oid = ObjectId(file_id)

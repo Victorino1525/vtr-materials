@@ -20,10 +20,16 @@ def _rows(pairs: list[tuple[str, str | None]]) -> str:
     return f'<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse">{"".join(out)}</table>'
 
 
-def _layout(heading: str, intro: str, details: str, footer_note: str = "") -> str:
+def _button(href: str, label: str) -> str:
+    return (f'<p style="margin:20px 0 0"><a href="{escape(href)}" style="background:#D4A000;color:#0B0B0B;'
+            f'padding:10px 18px;text-decoration:none;font-weight:bold;font-size:14px">{escape(label)}</a></p>')
+
+
+def _layout(heading: str, intro: str, details: str, footer_note: str = "", button: tuple[str, str] | None = None) -> str:
     url = site_url()
-    link = (f'<p style="margin:20px 0 0"><a href="{escape(url)}/admin" style="background:#D4A000;color:#0B0B0B;'
-            f'padding:10px 18px;text-decoration:none;font-weight:bold;font-size:14px">Open admin dashboard</a></p>') if (url and footer_note == "admin") else ""
+    link = _button(f"{url}/admin", "Open admin dashboard") if (url and footer_note == "admin") else ""
+    if button:  # (label, href)
+        link += _button(button[1], button[0])
     return (
         '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f4f6;padding:24px 0">'
         '<tr><td align="center"><table role="presentation" width="600" cellpadding="0" cellspacing="0" style="background:#ffffff;max-width:600px;width:100%">'
@@ -94,9 +100,10 @@ async def notify_demo(d: dict) -> dict:
     return await _send_pair(biz, cust, d["email"])
 
 
-async def notify_demo_status(d: dict) -> str:
+async def notify_demo_status(d: dict, calendar_url: str | None = None) -> str:
     status = d["status"]
     msg = d.get("admin_message")
+    button = ("Add to calendar", calendar_url) if (status == "approved" and calendar_url) else None
     if status == "approved":
         heading = "Your demonstration is confirmed"
         intro = f"Hello {escape(d['full_name'])}, your {escape(BRAND)} demonstration request has been <strong>approved</strong>."
@@ -115,7 +122,25 @@ async def notify_demo_status(d: dict) -> str:
         rows = [("Proposed date", d.get("proposed_date")),
                 ("Proposed time", DEMO_TIMES.get(d.get("proposed_time") or "", d.get("proposed_time")))]
     rows = [("Reference", d["reference"])] + rows + [("Message from VTR", msg)]
-    return await send_email(to=d["email"], subject=f"{heading} ({d['reference']})", html=_layout(heading, intro, _rows(rows)))
+    return await send_email(to=d["email"], subject=f"{heading} ({d['reference']})", html=_layout(heading, intro, _rows(rows), button=button))
+
+
+async def notify_demo_confirmed_business(d: dict, calendar_url: str | None) -> str:
+    rows = [("Reference", d["reference"]), ("Company", d["company"]), ("Contact", f"{d['full_name']} - {d['email']} - {d['phone']}"),
+            ("Date", d.get("confirmed_date")), ("Time", DEMO_TIMES.get(d.get("confirmed_time") or "", d.get("confirmed_time"))),
+            ("Format", DEMO_MODES.get(d["mode"], d["mode"])), ("Location", d["location"])]
+    intro = "You approved this demonstration. Use the button below to add it to your calendar (Google, Outlook or Apple)."
+    return await send_email(to=business_email(), subject=f"Demo confirmed: {d['company']} on {d.get('confirmed_date')}",
+                            html=_layout("Demo confirmed", intro, _rows(rows), "admin",
+                                         button=("Add to calendar", calendar_url) if calendar_url else None))
+
+
+async def notify_report(q: dict, report: dict, link: str, message: str | None) -> str:
+    intro = (f"Hello {escape(q['full_name'])}, your inspection report from {escape(BRAND)} is ready. "
+             "Use the button below to download it. This private link expires in 30 days.")
+    rows = _rows([("Reference", q["reference"]), ("File", report["filename"]), ("Message from VTR", message)])
+    return await send_email(to=q["email"], subject=f"Your inspection report is ready ({q['reference']})",
+                            html=_layout("Your report is ready", intro, rows, button=("Download report", link)))
 
 
 async def notify_contact(m: dict) -> dict:

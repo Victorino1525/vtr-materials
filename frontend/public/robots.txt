@@ -1,6 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /admin
+Disallow: /report/
 Disallow: /sign-in
 Disallow: /sign-up
 Disallow: /api/

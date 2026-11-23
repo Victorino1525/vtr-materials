@@ -94,11 +94,35 @@ class Quote(BaseModel):
     specifications: Optional[str] = None
     urgency: Optional[str] = None
     attachments: list[Attachment] = []
+    reports: list["Report"] = []
     status: QuoteStatus = "new"
     notes: list[Note] = []
     notifications: Notifications = Notifications()
     created_at: str
     updated_at: str
+
+
+class Report(BaseModel):
+    """Finished inspection report shared with the customer via a private, expiring link (token stored hashed)."""
+    id: str
+    filename: str
+    size: int
+    created_at: str
+    expires_at: str
+    revoked: bool = False
+    email_status: str = "pending"
+    download_count: int = 0
+
+
+class PublicReport(BaseModel):
+    filename: str
+    size: int
+    expires_at: str
+    reference: str
+    company: str
+
+
+Quote.model_rebuild()
 
 
 class QuoteUpdate(BaseModel):

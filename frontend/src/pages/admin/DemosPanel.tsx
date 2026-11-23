@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Check, X, CalendarClock, Search, Trash2, Loader2 } from "lucide-react";
+import { Check, X, CalendarClock, CalendarPlus, FileSpreadsheet, Search, Trash2, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -32,6 +32,24 @@ export default function DemosPanel() {
   const list = useQuery({ queryKey: ["admin", "demos", qs], queryFn: () => api.get<Demo[]>(`/admin/demos${qs ? `?${qs}` : ""}`) });
   const current = list.data?.find((d) => d.id === openId) ?? null;
   const invalidate = () => qc.invalidateQueries({ queryKey: ["admin"] });
+  const [exporting, setExporting] = useState(false);
+  const exportCsv = async () => {
+    setExporting(true);
+    try {
+      await api.downloadPath(`/admin/demos/export.csv${qs ? `?${qs}` : ""}`, `vtr-demo-requests-${new Date().toISOString().slice(0, 10)}.csv`);
+    } catch (e) {
+      toast.error(errorMessage(e, "Export failed"));
+    } finally {
+      setExporting(false);
+    }
+  };
+  const downloadInvite = async (d: Demo) => {
+    try {
+      await api.downloadPath(`/admin/demos/${d.id}/invite.ics`, `${d.reference}.ics`);
+    } catch (e) {
+      toast.error(errorMessage(e, "Could not download invite"));
+    }
+  };
 
   const actionM = useMutation({
     mutationFn: ({ id, body }: { id: string; body: DemoAction }) => api.post<Demo>(`/admin/demos/${id}/action`, body),
@@ -76,6 +94,12 @@ export default function DemosPanel() {
           <SelectTrigger className="h-10 w-full" data-testid="demos-status-filter"><SelectValue>{(v) => STATUS_OPTS[v as string]}</SelectValue></SelectTrigger>
           <SelectContent>{Object.entries(STATUS_OPTS).map(([k, l]) => <SelectItem key={k} value={k}>{l}</SelectItem>)}</SelectContent>
         </Select>
+      </div>
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-sm text-gray-500" data-testid="demos-count">{list.data ? `${list.data.length} request${list.data.length === 1 ? "" : "s"}` : ""}</p>
+        <Button variant="outline" onClick={exportCsv} disabled={exporting || !list.data?.length} data-testid="demos-export-button">
+          {exporting ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileSpreadsheet className="h-4 w-4 text-vtr-gold" />} Export CSV (current filters)
+        </Button>
       </div>
 
       {list.isPending ? <LoadingRows /> : list.isError ? <ErrorState error={list.error} testId="demos-error" /> : !list.data.length ? (
@@ -150,6 +174,11 @@ export default function DemosPanel() {
                   </div>
                 </div>
 
+                {current.status === "approved" ? (
+                  <Button variant="outline" onClick={() => downloadInvite(current)} data-testid="demo-invite-button">
+                    <CalendarPlus className="h-4 w-4 text-vtr-gold" /> Download calendar invite (.ics)
+                  </Button>
+                ) : null}
                 <div>
                   <h3 className="font-heading font-semibold mb-2">Attachments</h3>
                   <AttachmentList items={current.attachments} testId="demo-attachments" />

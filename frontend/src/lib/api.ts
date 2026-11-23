@@ -47,8 +47,8 @@ export const apiPatch = <T>(path: string, body?: JsonBody, headers?: Headers) =>
 export const apiDelete = <T>(path: string, headers?: Headers) => request<T>("DELETE", path, undefined, headers);
 
 /** Multipart submit (browser sets the boundary header itself). */
-export async function apiUpload<T>(path: string, form: FormData): Promise<T> {
-  const res = await send("POST", path, { body: form });
+export async function apiUpload<T>(path: string, form: FormData, headers?: Headers): Promise<T> {
+  const res = await send("POST", path, { body: form, headers });
   return (await res.json()) as T;
 }
 

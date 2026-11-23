@@ -39,6 +39,25 @@ export interface QuoteCreate {
   website: string | null;
 }
 
+export interface Report {
+  id: string;
+  filename: string;
+  size: number;
+  created_at: string;
+  expires_at: string;
+  revoked: boolean;
+  email_status: string;
+  download_count: number;
+}
+
+export interface PublicReport {
+  filename: string;
+  size: number;
+  expires_at: string;
+  reference: string;
+  company: string;
+}
+
 export interface Quote {
   id: string;
   reference: string;
@@ -54,6 +73,7 @@ export interface Quote {
   specifications: string | null;
   urgency: string | null;
   attachments: Attachment[];
+  reports: Report[];
   status: QuoteStatus;
   notes: Note[];
   notifications: Notifications;

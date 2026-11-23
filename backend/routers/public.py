@@ -1,20 +1,24 @@
 """Public endpoints: site config + quote, demo and contact submissions (no account required)."""
 
+import hashlib
 import json
 import secrets
 import uuid
 from datetime import date, datetime, timezone
 
-from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
+from urllib.parse import quote as urlquote
+
+from fastapi import APIRouter, File, Form, HTTPException, Request, Response, UploadFile
 from pydantic import ValidationError
 
 from lib.dates import today_iso
 from lib.db import db
-from lib.files import delete_files, store_uploads
+from lib.files import delete_files, read_file, store_uploads
+from lib.ics import build_ics
 from lib.guard import check_honeypot, rate_limit
 from lib.notify import notify_contact, notify_demo, notify_quote
 from lib.settings import BRAND, BUSINESS_NAME, SERVICE_AREA, business_phone, email_configured, public_email, website
-from models.submissions import (ContactCreate, ContactMessage, DemoCreate, QuoteCreate, SiteConfig,
+from models.submissions import (ContactCreate, ContactMessage, DemoCreate, PublicReport, QuoteCreate, SiteConfig,
                                 SubmissionReceipt)
 
 router = APIRouter()
@@ -116,3 +120,53 @@ async def create_contact(request: Request, body: ContactCreate):
     await db.messages.update_one({"id": doc["id"]}, {"$set": {"notifications": result}})
     return SubmissionReceipt(reference=ref, kind="contact", business_email_status=result["business"],
                              customer_email_status=result["customer"])
+
+
+# ---------- Private report links (customer) ----------
+def hash_token(token: str) -> str:
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+async def _find_report(token: str) -> tuple[dict, dict]:
+    if not token or len(token) < 20 or len(token) > 100:
+        raise HTTPException(status_code=404, detail="This link is invalid.")
+    h = hash_token(token)
+    q = await db.quotes.find_one({"reports.token_hash": h}, {"_id": 0})
+    if not q:
+        raise HTTPException(status_code=404, detail="This link is invalid.")
+    rep = next(r for r in q["reports"] if r.get("token_hash") == h)
+    if rep.get("revoked"):
+        raise HTTPException(status_code=410, detail="This link has been disabled. Please contact VTR for a new link.")
+    if rep["expires_at"] < now_iso():
+        raise HTTPException(status_code=410, detail="This link has expired. Please contact VTR for a new link.")
+    return q, rep
+
+
+@router.get("/reports/{token}", response_model=PublicReport)
+async def report_info(token: str, request: Request):
+    rate_limit(request, "report", limit=60, window=600)
+    q, rep = await _find_report(token)
+    return PublicReport(filename=rep["filename"], size=rep["size"], expires_at=rep["expires_at"],
+                        reference=q["reference"], company=q["company"])
+
+
+@router.get("/reports/{token}/download")
+async def report_download(token: str, request: Request):
+    rate_limit(request, "report-dl", limit=30, window=600)
+    q, rep = await _find_report(token)
+    data, name, ctype = await read_file(rep["file_id"])
+    await db.quotes.update_one({"id": q["id"], "reports.id": rep["id"]}, {"$inc": {"reports.$.download_count": 1}})
+    return Response(content=data, media_type=ctype, headers={
+        "Content-Disposition": f"attachment; filename*=UTF-8''{urlquote(name)}",
+        "X-Content-Type-Options": "nosniff", "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex"})
+
+
+# ---------- Calendar invite for approved demos ----------
+@router.get("/calendar/{token}.ics")
+async def demo_calendar(token: str, request: Request):
+    rate_limit(request, "ics", limit=60, window=600)
+    d = await db.demos.find_one({"ics_token": token, "status": "approved"}, {"_id": 0}) if len(token) >= 20 else None
+    if not d:
+        raise HTTPException(status_code=404, detail="Calendar invite not found")
+    return Response(content=build_ics(d), media_type="text/calendar; charset=utf-8",
+                    headers={"Content-Disposition": f'attachment; filename="{d["reference"]}.ics"', "Cache-Control": "no-store"})

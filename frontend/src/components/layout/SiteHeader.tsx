@@ -59,6 +59,17 @@ export default function SiteHeader() {
           ))}
         </nav>
         <div className="flex items-center gap-2">
+          {phone ? (
+            <a
+              href={telHref(phone)}
+              data-testid="header-phone-link"
+              aria-label={`Call VTR at ${phone}`}
+              className="inline-flex items-center gap-2 rounded-md px-2 sm:px-3 py-2.5 font-heading text-[15px] font-semibold text-vtr-black hover:text-vtr-gold transition-colors focus-visible:outline-2 focus-visible:outline-vtr-gold"
+            >
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-vtr-black text-vtr-bright"><Phone className="h-4 w-4" /></span>
+              <span className="hidden xl:inline">{phone}</span>
+            </a>
+          ) : null}
           <Link
             to="/quote"
             data-testid="header-quote-button"
