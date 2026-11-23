@@ -1,0 +1,286 @@
+{
+  "theme": "industrial-dark-and-light-hybrid",
+  "brand": {
+    "company_name": "Victor Technical Resources LLC",
+    "brand_short": "VTR NDT",
+    "domain": "www.VTRNDT.com",
+    "email": "Victor@VTRNDT.com",
+    "service_area": "Southeast Texas (Beaumont, Port Arthur, Orange & Gulf Coast Region)",
+    "logo_url": "https://customer-assets-jai6qajn.emergentagent.net/job_vtr-materials--9jvfcbtn/artifacts/58cce399a9ef5417_368F5EA6-BBC4-4D05-A0B4-BB323F72DF41.PNG",
+    "hero_approved_reference": "https://customer-assets-jai6qajn.emergentagent.net/job_vtr-materials--9jvfcbtn/artifacts/8999a09a0917119c_2BCE3234-C821-4206-9B31-28AE9A37FA2D.PNG"
+  },
+  "colors": {
+    "primary_palette": {
+      "black": "#0B0B0B",
+      "dark_charcoal": "#1C1C1C",
+      "metal_gray": "#2A2A2A",
+      "metallic_gold": "#D4A000",
+      "bright_gold": "#F5C400",
+      "white": "#FFFFFF",
+      "light_slate": "#F8F9FA",
+      "border_dark": "#333333",
+      "border_light": "#E5E7EB"
+    },
+    "surfaces": [
+      {
+        "name": "page",
+        "kind": "solid",
+        "bg": "#0B0B0B",
+        "on_bg": "#FFFFFF",
+        "on_bg_muted": "#A1A1AA",
+        "roles": {
+          "gold_accent": "#D4A000",
+          "gold_bright": "#F5C400",
+          "link": "#F5C400",
+          "error": "#EF4444",
+          "success": "#10B981"
+        }
+      },
+      {
+        "name": "header_nav",
+        "kind": "solid",
+        "bg": "#FFFFFF",
+        "on_bg": "#0B0B0B",
+        "on_bg_muted": "#4B5563",
+        "roles": {
+          "active_link": "#D4A000",
+          "gold_button_bg": "#D4A000",
+          "gold_button_text": "#0B0B0B"
+        }
+      },
+      {
+        "name": "hero",
+        "kind": "image",
+        "contrast_against": "#0B0B0B",
+        "guarantee": "scrim: linear-gradient(to right, rgba(11,11,11,0.95) 0%, rgba(11,11,11,0.85) 50%, rgba(11,11,11,0.35) 100%)",
+        "on_bg": "#FFFFFF",
+        "on_bg_muted": "#D1D5DB",
+        "roles": {
+          "gold_label": "#F5C400",
+          "link": "#F5C400",
+          "error": "#EF4444",
+          "success": "#10B981"
+        }
+      },
+      {
+        "name": "credibility_band",
+        "kind": "solid",
+        "bg": "#FFFFFF",
+        "on_bg": "#0B0B0B",
+        "on_bg_muted": "#4B5563",
+        "roles": {
+          "gold_icon": "#D4A000"
+        }
+      },
+      {
+        "name": "panel",
+        "kind": "solid",
+        "bg": "#1C1C1C",
+        "on_bg": "#FFFFFF",
+        "on_bg_muted": "#9CA3AF",
+        "roles": {
+          "border": "#2E2E2E",
+          "hover_border": "#D4A000",
+          "accent": "#F5C400"
+        }
+      },
+      {
+        "name": "card_light",
+        "kind": "solid",
+        "bg": "#F8F9FA",
+        "on_bg": "#111827",
+        "on_bg_muted": "#4B5563",
+        "roles": {
+          "border": "#E5E7EB",
+          "accent": "#D4A000"
+        }
+      },
+      {
+        "name": "admin_sidebar",
+        "kind": "solid",
+        "bg": "#111111",
+        "on_bg": "#F3F4F6",
+        "on_bg_muted": "#9CA3AF",
+        "roles": {
+          "active_bg": "#D4A000",
+          "active_text": "#0B0B0B"
+        }
+      },
+      {
+        "name": "admin_content",
+        "kind": "solid",
+        "bg": "#0B0B0B",
+        "on_bg": "#FFFFFF",
+        "on_bg_muted": "#9CA3AF"
+      }
+    ],
+    "accent": "#D4A000",
+    "on_accent": "#0B0B0B"
+  },
+  "typography": {
+    "font_heading": "'Poppins', sans-serif",
+    "font_sans": "'DM Sans Variable', sans-serif",
+    "font_mono": "'JetBrains Mono Variable', monospace",
+    "scale_px": {
+      "display": 60,
+      "h1": 48,
+      "h2": 36,
+      "h3": 24,
+      "h4": 20,
+      "body": 16,
+      "caption": 14
+    },
+    "letter_spacing": {
+      "overline": "0.15em",
+      "heading": "-0.02em",
+      "body": "0em"
+    }
+  },
+  "entry_surfaces": {
+    "/": "Exact screenshot layout — crisp white nav header w/ logo & gold CTA, dark industrial hero with 7 gold service line icons, bright white 4-item credibility band, featured services & industries grid, and multi-CTA industrial footer.",
+    "/services": "Hero with technical capabilities overview, followed by high-density service deep-dives for all 7 NDT & Material Verification services with applications, standards, equipment details and direct quote trigger.",
+    "/about": "Southeast Texas industrial heritage narrative, certification credentials, rapid field dispatch capabilities in Beaumont/Port Arthur/Orange, QA/QC standards, and safety compliance.",
+    "/industries": "Bento grid of 8 Gulf Coast heavy industry verticals (Oil & Gas, Petrochemical, Refineries, Industrial Fabrication, Mechanical Contractors, Industrial Construction, Manufacturing, Turnarounds).",
+    "/quote": "Multi-step interactive quote builder with multi-service checkboxes, project specifications, location selector, drag-and-drop file/drawing upload with instant client preview, and instant reference number generation.",
+    "/demo": "Demonstration scheduling surface featuring interactive calendar date picker, time-slot selection, on-site vs virtual toggle, multi-service scope, and sample testing request.",
+    "/contact": "Direct contact hub featuring phone, emergency dispatch line, email Victor@VTRNDT.com, operational hours, Southeast Texas coverage map, and quick-inquiry form.",
+    "/privacy": "Clean, structured legal & data handling document detailing client proprietary material test report confidentiality and data protection.",
+    "/admin": "Password-protected high-density command center with live metrics, quote request management (status/notes/filter/attachments), demo request handler (approve/decline/propose), and contact message inbox."
+  },
+  "structure_and_layout": {
+    "header": {
+      "style": "Fixed or sticky white solid background (bg-white border-b border-gray-200 z-50)",
+      "left": "VTR Black & Gold Logo image + vertical gold divider (#D4A000) + 'VICTOR TECHNICAL RESOURCES LLC' bold wordmark with 'NDT & MATERIAL ANALYSIS' sub-text",
+      "center": "Nav links: Home, Services, About, Industries, Contact. Active link features 2px gold underline (#D4A000) and font-semibold",
+      "right": "Gold CTA Button: 'Request a Quote' (bg-[#D4A000] hover:bg-[#F5C400] text-black font-bold uppercase tracking-wider px-5 py-2.5 rounded-none shadow-sm transition-all transform hover:-translate-y-0.5)",
+      "mobile": "Responsive slide-out sheet navigation w/ dark industrial accents"
+    },
+    "homepage_hero": {
+      "visual_composition": "Full-width background image of refinery at golden sunset + pipe/flange assembly with heavy dark charcoal gradient overlay on the left 60% for crisp white text legibility.",
+      "headline_structure": "Small gold letter-spaced overline: 'NON-DESTRUCTIVE TESTING' in #F5C400 -> Massive uppercase white headline: 'INSPECTION SERVICES' in bold 52px-60px -> Clear subtext detailing Southeast Texas PMI, NDT, and material verification expertise.",
+      "service_icon_ribbon": "Horizontal row of 7 minimalist gold line icons (PMI, LIBS, OES, Hardness, Ferrite, PT, Traceability) separated by delicate vertical lines, providing immediate technical scanability.",
+      "cta_cluster": "Primary slanted/parallelogram gold button 'Request a Quote >', secondary ghost button 'Schedule Demo', and tertiary link 'Contact Inspection Team'."
+    },
+    "credibility_band": {
+      "style": "Full-width bright white band directly beneath hero with subtle border-b",
+      "items": [
+        {"title": "RAPID FIELD DISPATCH", "subtitle": "Southeast Texas & Gulf Coast response", "icon": "Clock"},
+        {"title": "ADVANCED NDT TECH", "subtitle": "XRF, LIBS, OES & Portable Lab Grade", "icon": "Cpu"},
+        {"title": "CERTIFIED INSPECTORS", "subtitle": "ASNT / SNT-TC-1A & API Compliance", "icon": "Award"},
+        {"title": "ACCURATE MATERIAL DATA", "subtitle": "Instant chemical & mechanical reports", "icon": "FileCheck"}
+      ]
+    },
+    "services_detail": [
+      {
+        "id": "pmi-xrf",
+        "name": "PMI / XRF Analysis",
+        "short": "Positive Material Identification using handheld X-Ray Fluorescence analyzers for rapid elemental breakdown and alloy grade verification.",
+        "applications": "Alloy sorting, stainless steel grade validation (304/316/321), high-temp piping verification, incoming raw material QA/QC.",
+        "capabilities": "Immediate non-destructive field analysis, detection of Ti, V, Cr, Mn, Fe, Co, Ni, Cu, Zn, Mo, W, Ta, and precious elements."
+      },
+      {
+        "id": "libs",
+        "name": "Laser Induced Breakdown Spectroscopy (LIBS)",
+        "short": "Portable laser spectroscopy delivering ultra-fast carbon analysis and carbon equivalency (CE) directly in the field.",
+        "applications": "Carbon steel L-grade vs H-grade separation, weldability assessment, pipeline tie-in verification, HF Alkylation unit inspection.",
+        "capabilities": "Sub-minute carbon content measurement, minimal surface prep, portable field-ruggedized testing."
+      },
+      {
+        "id": "oes",
+        "name": "Optical Emission Spectroscopy (OES)",
+        "short": "High-precision laboratory-grade chemical analysis performed in-situ with portable spark/arc OES systems.",
+        "applications": "Full chemistry breakdown including Carbon, Nitrogen, Sulfur, and Phosphorus; critical alloy verification for high-pressure components.",
+        "capabilities": "Quantitative chemistry for critical petrochemical alloys, duplex stainless steels, and nickel superalloys."
+      },
+      {
+        "id": "hardness",
+        "name": "Hardness Testing (UCI & Leeb)",
+        "short": "Portable ultrasonic contact impedance (UCI) and dynamic rebound (Leeb) testing for structural and heat-affected zones.",
+        "applications": "Weld HAZ hardness validation, heat-treatment verification (NACE MR0175 / ISO 15156 compliance), vessel shell assessment.",
+        "capabilities": "Scales in HRC, HRB, HB, HV; minimal surface indentation; high accuracy on machined parts and thick-walled pipe."
+      },
+      {
+        "id": "ferrite",
+        "name": "Ferrite Content Testing",
+        "short": "Accurate magnetic induction measurement of Delta Ferrite content in austenitic and duplex stainless steels.",
+        "applications": "Duplex/Super Duplex pipe welds, chemical reactor cladding, prevention of hot cracking or loss of corrosion resistance.",
+        "capabilities": "Direct measurement in Ferrite Number (FN) or percent Ferrite (Fe%), AWS A4.2 and ISO 8249 compliance."
+      },
+      {
+        "id": "pt",
+        "name": "Liquid Penetrant Testing (PT)",
+        "short": "Fluorescent and visible dye penetrant examinations for surface-breaking discontinuities in non-porous materials.",
+        "applications": "Weld root/cap inspection, machined flange faces, casting surface checks, turbine blade inspection.",
+        "capabilities": "Solvent removable & water washable techniques (Type I & Type II), high sensitivity for micro-crack detection."
+      },
+      {
+        "id": "traceability",
+        "name": "Material Verification & Traceability",
+        "short": "Comprehensive MTR (Mill Test Report) reconciliation, heat number tracking, and full material auditing for plant turnarounds.",
+        "applications": "Pre-turnaround inventory verification, piping spool fabrication auditing, retrofit compliance packages.",
+        "capabilities": "Digital photo stamping, barcode/QR tagging, complete QA/QC documentation turnover binder."
+      }
+    ],
+    "industries_list": [
+      {"name": "Oil & Gas Upstream/Midstream", "desc": "Piping integrity, pipeline manifolds, and field production equipment testing."},
+      {"name": "Petrochemical Facilities", "desc": "Critical alloy QA/QC for aggressive chemical processing units and reactor vessels."},
+      {"name": "Refineries", "desc": "Turnaround PMI, corrosion monitoring, and high-temp alloy verification across units."},
+      {"name": "Industrial Fabrication Shops", "desc": "Incoming raw stock verification, spool piece QA/QC, and weld certification packages."},
+      {"name": "Piping & Mechanical Contractors", "desc": "Field weld testing, flange face PT inspection, and carbon equivalence checks."},
+      {"name": "Industrial Construction", "desc": "New build structural and process piping inspection according to ASME & API codes."},
+      {"name": "Manufacturing & Foundries", "desc": "Casting alloy verification, heat treatment validation, and hardness testing."},
+      {"name": "Maintenance & Turnarounds (TAR)", "desc": "24/7 dedicated testing crews for rapid turnaround schedules and tight outage windows."}
+    ]
+  },
+  "interactive_flows": {
+    "quote_builder": {
+      "steps": [
+        "1. Service selection (checkboxes for all 7 services w/ 'Select All' or custom scope)",
+        "2. Project details (Project name, facility location: Beaumont / Port Arthur / Orange / Other, estimated timeframe, on-site vs lab)",
+        "3. File upload (Interactive drag-and-drop supporting PDF, DWG, PNG, JPG, MTRs with file size validation and preview)",
+        "4. Contact info (Name, Company, Title, Email, Phone, Preferred Contact Method)",
+        "5. Submission & Instant Reference Number: Generates 'VTR-Q-[Year]-[RandomDigits]' with download/print capability and local state storage"
+      ]
+    },
+    "demo_scheduler": {
+      "features": [
+        "Interactive calendar date picker (disabling past dates)",
+        "Time slot selector (Morning 08:00 AM, Mid-day 11:30 AM, Afternoon 02:00 PM)",
+        "Demonstration mode toggle: 'On-Site at Your Facility' vs 'Virtual Interactive Session'",
+        "Service interest multi-select",
+        "Optional sample component upload for test analysis",
+        "Instant confirmation with calendar add (.ics download) helper"
+      ]
+    },
+    "admin_dashboard": {
+      "auth": "Simple secure password gate (default: 'vtr-admin-2026' or toggle-able for demo)",
+      "tabs": [
+        "Overview (KPI cards: Total Quotes, Pending Demos, Unread Messages, Active Inspections)",
+        "Quote Requests (Filter by status: New, In Review, Quoted, Closed; Search by ref number or company; status change modal; notes drawer; file attachment viewer)",
+        "Demo Requests (Approve, Decline, Propose New Time, Notes)",
+        "Contact Inquiries (Read/Unread toggle, Mark Resolved, Search by text/email)",
+        "Export to CSV/Excel functionality"
+      ]
+    }
+  },
+  "motion_and_interactions": {
+    "scroll": "Smooth scrolling with section anchors and back-to-top quick trigger",
+    "animations": "Subtle entrance fade-in-up for cards, hover scale (scale-102) with gold border illumination, smooth tab transitions",
+    "buttons": "Tactile industrial feel: sharp angles or sleek pill variants, distinct hover state, clear focus ring"
+  },
+  "image_urls": {
+    "hero_refinery": "https://images.unsplash.com/photo-1765810542186-c6becc0687b1?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxOTJ8MHwxfHNlYXJjaHw0fHxvaWwlMjByZWZpbmVyeSUyMGluZHVzdHJpYWwlMjBzdW5zZXR8ZW58MHx8fHwxNzk1NDAwOTExfDA&ixlib=rb-4.1.0&q=85",
+    "hero_refinery_backup": "https://images.unsplash.com/photo-1527046566976-6e4d98d3c2a9?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxOTJ8MHwxfHNlYXJjaHwzfHxvaWwlMjByZWZpbmVyeSUyMGluZHVzdHJpYWwlMjBzdW5zZXR8ZW58MHx8fHwxNzk1NDAwOTExfDA&ixlib=rb-4.1.0&q=85",
+    "pipe_inspection": "https://images.unsplash.com/photo-1620203853151-496c7228306c?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMjd8MHwxfHNlYXJjaHwxfHxpbmR1c3RyaWFsJTIwcGlwZSUyMGluc3BlY3Rpb24lMjBtZXRhbHxlbnwwfHx8fDE3OTU0MDA5MTF8MA&ixlib=rb-4.1.0&q=85",
+    "inspector_flange": "https://images.pexels.com/photos/27102106/pexels-photo-27102106.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+    "welder_pipeline": "https://images.pexels.com/photos/39879859/pexels-photo-39879859.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+    "spark_testing": "https://images.unsplash.com/photo-1714504904786-b6732390b206?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxOTB8MHwxfHNlYXJjaHwyfHx3ZWxkaW5nJTIwcGlwZWxpbmUlMjB0ZXN0aW5nJTIwc3RlZWx8ZW58MHx8fHwxNzk1NDAwOTExfDA&ixlib=rb-4.1.0&q=85"
+  },
+  "instructions_to_main_agent": [
+    "Build a pristine, multi-page business website matching the exact approved screenshot and color guidelines for VTR NDT.",
+    "Implement full frontend routes: '/' (Home), '/services' (7 Services), '/about' (About & Certifications), '/industries' (8 Industries), '/contact' (Contact Hub), '/quote' (Quote Request Form with file upload & confirmation), '/demo' (Demo Scheduler with Calendar), '/privacy' (Privacy Policy), '/admin' (Password-Protected Management Dashboard).",
+    "In 'frontend/src/index.css', configure Poppins and DM Sans via @fontsource imports and theme variables. Ensure strict high-contrast compliance for text over black/gold/white surfaces.",
+    "Create rich interactive mock/local storage persistence in frontend or API routes for Quotes, Demos, and Messages so the Admin Dashboard displays real live submitted records with filtering, status updates, and note attachments.",
+    "Ensure all interactive buttons, inputs, links, and forms include unique 'data-testid' attributes (e.g. data-testid='nav-quote-btn', data-testid='quote-submit-btn', data-testid='admin-password-input')."
+  ]
+}
