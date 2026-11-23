@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Search, Trash2, FileSpreadsheet, Loader2, Send, Ban, FileCheck2 } from "lucide-react";
+import { Search, Trash2, FileSpreadsheet, Loader2, Send, Ban, FileCheck2, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -204,6 +204,16 @@ function ReportsBox({ quote }: { quote: Quote }) {
     onSuccess: () => (qc.invalidateQueries({ queryKey: ["admin"] }), toast.success("Link disabled")),
     onError: (e) => toast.error(errorMessage(e)),
   });
+  const resend = useMutation({
+    mutationFn: (rid: string) => api.post<Quote>(`/admin/quotes/${quote.id}/reports/${rid}/resend`),
+    onSuccess: (q, rid) => {
+      qc.invalidateQueries({ queryKey: ["admin"] });
+      const r = q.reports.find((x) => x.id === rid);
+      if (r?.email_status === "sent") toast.success(`Fresh 30-day link emailed to ${q.email}`);
+      else toast.warning(`New link created, but the email was not sent (${REPORT_EMAIL[r?.email_status ?? ""] ?? r?.email_status}).`);
+    },
+    onError: (e) => toast.error(errorMessage(e)),
+  });
   const now = new Date().toISOString();
   return (
     <div className="rounded-md border border-gray-200 bg-gray-50 p-4 space-y-3" data-testid="quote-reports">
@@ -217,6 +227,9 @@ function ReportsBox({ quote }: { quote: Quote }) {
               <li key={r.id} className="rounded border border-gray-200 bg-white px-3 py-2 text-sm" data-testid={`report-item-${r.id}`}>
                 <div className="flex items-center gap-2">
                   <span className="flex-1 truncate font-medium">{r.filename}</span>
+                  <Button size="sm" variant="outline" disabled={resend.isPending} onClick={() => resend.mutate(r.id)} data-testid={`report-resend-${r.id}`}>
+                    {resend.isPending && resend.variables === r.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5" />} {expired || r.revoked ? "Send fresh link" : "Resend"}
+                  </Button>
                   {!r.revoked && !expired ? (
                     <Button size="sm" variant="ghost" className="text-red-600" disabled={revoke.isPending} onClick={() => window.confirm("Disable this download link? The customer will no longer be able to use it.") && revoke.mutate(r.id)} data-testid={`report-revoke-${r.id}`}>
                       <Ban className="h-3.5 w-3.5" /> Disable link
@@ -224,7 +237,7 @@ function ReportsBox({ quote }: { quote: Quote }) {
                   ) : null}
                 </div>
                 <p className="mt-1 text-xs text-gray-500" data-testid={`report-state-${r.id}`}>
-                  {state} · {REPORT_EMAIL[r.email_status] ?? r.email_status} · downloaded {r.download_count}×
+                  {state} · {REPORT_EMAIL[r.email_status] ?? r.email_status} · sent {r.send_count ?? 1}× · downloaded {r.download_count}×
                 </p>
               </li>
             );

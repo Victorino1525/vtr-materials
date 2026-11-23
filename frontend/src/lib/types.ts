@@ -48,6 +48,42 @@ export interface Report {
   revoked: boolean;
   email_status: string;
   download_count: number;
+  send_count?: number;
+  last_sent_at?: string | null;
+}
+
+export interface StatusLookupIn {
+  reference: string;
+  email: string;
+}
+
+export interface CustomerReport {
+  id: string;
+  filename: string;
+  sent_at: string;
+  link_active: boolean;
+}
+
+export interface StatusLookup {
+  kind: "quote" | "demo";
+  reference: string;
+  company: string;
+  status: string;
+  submitted_at: string;
+  updated_at: string;
+  services: string[];
+  preferred_date: string | null;
+  preferred_time: string | null;
+  confirmed_date: string | null;
+  confirmed_time: string | null;
+  proposed_date: string | null;
+  proposed_time: string | null;
+  mode: string | null;
+  reports: CustomerReport[];
+}
+
+export interface ReportLinkResult {
+  email_status: string;
 }
 
 export interface PublicReport {

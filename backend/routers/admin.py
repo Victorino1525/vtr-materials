@@ -21,7 +21,8 @@ from lib.roles import IN_ENV, RANK, ROLES, current_member, effective_role, requi
 from lib.settings import email_configured, site_url
 from models.submissions import (ContactMessage, Demo, DemoAction, Me, MessageUpdate, NoteCreate, Overview,
                                 Quote, QuoteUpdate, RoleIn, TeamList, TeamUser)
-from routers.public import hash_token, now_iso
+from lib.reports import new_link_fields, reissue_report, report_url
+from routers.public import now_iso
 
 router = APIRouter(prefix="/admin")
 users_router = APIRouter()
@@ -144,17 +145,22 @@ async def export_demos(_: dict = Depends(require_admin), service: Optional[str] 
 async def upload_report(rid: str, file: UploadFile = File(...), message: Optional[str] = Form(default=None),
                         _: dict = Depends(require_admin)):
     doc = await _get(db.quotes, rid)
-    base = site_url()
-    if not base:
-        raise HTTPException(status_code=503, detail="SITE_URL is not configured, so a download link cannot be created.")
+    report_url("x")  # 503 early if links can't be built
     msg = (message or "").strip()[:1000] or None
     stored = await store_report(file, doc["reference"])
-    token = secrets.token_urlsafe(32)
-    now = datetime.now(timezone.utc)
-    rep = {"id": str(uuid.uuid4()), **stored, "token_hash": hash_token(token), "created_at": now.isoformat(),
-           "expires_at": (now + timedelta(days=30)).isoformat(), "revoked": False, "email_status": "pending", "download_count": 0}
-    rep["email_status"] = await notify_report(doc, rep, f"{base}/report/{token}", msg)
+    token, link = new_link_fields()
+    rep = {"id": str(uuid.uuid4()), **stored, **link, "created_at": now_iso(), "email_status": "pending",
+           "download_count": 0, "send_count": 1}
+    rep["email_status"] = await notify_report(doc, rep, report_url(token), msg)
     await db.quotes.update_one({"id": rid}, {"$push": {"reports": rep}, "$set": {"updated_at": now_iso()}})
+    return Quote(**await _get(db.quotes, rid))
+
+
+@router.post("/quotes/{rid}/reports/{report_id}/resend", response_model=Quote)
+async def resend_report(rid: str, report_id: str, _: dict = Depends(require_admin)):
+    doc = await _get(db.quotes, rid)
+    await reissue_report(doc, report_id)
+    await db.quotes.update_one({"id": rid}, {"$set": {"updated_at": now_iso()}})
     return Quote(**await _get(db.quotes, rid))
 
 

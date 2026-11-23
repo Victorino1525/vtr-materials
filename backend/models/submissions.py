@@ -112,6 +112,46 @@ class Report(BaseModel):
     revoked: bool = False
     email_status: str = "pending"
     download_count: int = 0
+    send_count: int = 1
+    last_sent_at: Optional[str] = None
+
+
+class StatusLookupIn(BaseModel):
+    reference: str = Field(min_length=8, max_length=40)
+    email: EmailStr
+
+
+class ReportLinkIn(StatusLookupIn):
+    report_id: str = Field(min_length=1, max_length=60)
+
+
+class CustomerReport(BaseModel):
+    id: str
+    filename: str
+    sent_at: str
+    link_active: bool
+
+
+class StatusLookup(BaseModel):
+    kind: Literal["quote", "demo"]
+    reference: str
+    company: str
+    status: str
+    submitted_at: str
+    updated_at: str
+    services: list[str]
+    preferred_date: Optional[str] = None
+    preferred_time: Optional[str] = None
+    confirmed_date: Optional[str] = None
+    confirmed_time: Optional[str] = None
+    proposed_date: Optional[str] = None
+    proposed_time: Optional[str] = None
+    mode: Optional[str] = None
+    reports: list[CustomerReport] = []
+
+
+class ReportLinkResult(BaseModel):
+    email_status: str
 
 
 class PublicReport(BaseModel):

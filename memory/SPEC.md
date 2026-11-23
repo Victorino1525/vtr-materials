@@ -28,5 +28,10 @@ Content: `frontend/src/content/{site,services,industries}.ts`; service slugs mir
 - CSV export (respects current filters): `GET /api/admin/quotes/export.csv`, `GET /api/admin/demos/export.csv` (formula-injection safe, UTF-8 BOM).
 - Calendar: approving a demo sets `ics_token`; customer + Victor emails include "Add to calendar" link `/api/calendar/{token}.ics` (America/Chicago window start, 1 h). Admin can also download `/api/admin/demos/{id}/invite.ics`.
 
+## Phase 3 features
+- Customer status page `/status` (footer link + "Track this request" on confirmation). `POST /api/status/lookup {reference, email}` (email case-insensitive; generic 404 on mismatch; 15/10 min per IP) → status, dates, services, demo times, report list (no notes/files/contact data). `POST /api/status/report-link {reference, email, report_id}` emails a fresh link ONLY to the email on file (3/hour per IP; 409 if VTR disabled the link).
+- Admin "Resend" / "Send fresh link" on each report → `POST /api/admin/quotes/{id}/reports/{report_id}/resend`: new token (old link dies), new 30-day expiry, re-enables, emails customer. `lib/reports.py` holds shared logic; `send_count`, `last_sent_at` tracked.
+- Morning follow-up: `.emergent/crons.yml` `stale-quote-summary` at `0 7 * * 1-5` America/Chicago → `POST /api/cron/stale-quotes` (Bearer WEBHOOK_CRON_SECRET, idempotent via `cron_runs.run_id`, 202 ack, background job). Emails BUSINESS_EMAIL a list of quotes with status `new` older than 2 days; no email when none.
+
 ## Data model
 quotes / demos / messages: string `id`, unique `reference`, ISO-string `created_at`/`updated_at`, `status`, `notifications{business,customer}`, `notes[]` (quotes/demos), `attachments[]`.

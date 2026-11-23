@@ -15,6 +15,9 @@
 - **Send a finished report:** Quote Requests → open the request → "Finished reports" → choose file → Upload & email link. The customer gets a private link that works for 30 days. Use "Disable link" to turn it off early.
 - **Spreadsheet export:** set the filters you want on Quote Requests or Demo Requests → "Export CSV (current filters)". The file opens in Excel or Google Sheets.
 - **Calendar:** when you approve a demo, both you and the customer get an email with an "Add to calendar" button (works in Google, Outlook and Apple Calendar). You can also download the invite from the demo's detail panel.
+- **Resend a report link:** in "Finished reports", click "Resend" (or "Send fresh link" once a link has expired or been disabled). The customer gets a new 30-day link and the old one stops working.
+- **Morning follow-up email:** at 7:00 AM Central, Monday–Friday, you get a list of quote requests still marked "New" after more than 2 days. No email is sent on days when nothing is waiting. Change a request's status to stop it appearing.
+- **Customer self-service:** customers can check their request at `/status` (footer link "Check Request Status") using their reference number and email. They can also have an expired report link re-sent to the email on file.
 
 ## 3. Admin access
 Go to `/admin` → "Continue with Google" using **Victor@VTRNDT.com** (must be a Google account on that address). That email becomes admin automatically. Promote other staff on the dashboard's **Team** tab after they sign in once. To add another first admin on the live site: Manage → Secrets → `ADMIN_EMAIL` (comma-separated) → republish.

@@ -1,0 +1,9 @@
+crons:
+  - name: stale-quote-summary
+    description: "Emails Victor a 7 AM weekday summary of quote requests still marked New after 2+ days"
+    cron: "0 7 * * 1-5"
+    timezone: "America/Chicago"
+    endpoint: "{{BASE_URL}}/api/cron/stale-quotes"
+    method: POST
+    # Cron endpoints must ack 2xx immediately; enqueue/background the actual work.
+    enabled: true

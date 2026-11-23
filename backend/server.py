@@ -21,6 +21,7 @@ except ModuleNotFoundError:  # launched from inside backend/ as `server`
     from clerk_auth import clerk_router
 
 from routers import admin as admin_routes
+from routers import cron as cron_routes
 from routers import public as public_routes
 
 
@@ -48,6 +49,7 @@ async def root():
 api_router.include_router(public_routes.router)
 api_router.include_router(admin_routes.router)
 api_router.include_router(admin_routes.users_router)
+api_router.include_router(cron_routes.router)
 
 app.add_middleware(
     CORSMiddleware,

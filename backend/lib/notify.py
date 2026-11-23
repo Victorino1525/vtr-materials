@@ -151,3 +151,25 @@ async def notify_contact(m: dict) -> dict:
     biz = (f"New website message: {m['subject']}",
            _layout("New contact message", "A new message was submitted through the website contact form.", details, "admin"))
     return await _send_pair(biz, None, None)
+
+
+async def notify_stale_quotes(quotes: list[dict]) -> str:
+    from datetime import datetime, timezone
+    now = datetime.now(timezone.utc)
+    items = []
+    for q in quotes:
+        try:
+            age = (now - datetime.fromisoformat(q["created_at"])).days
+        except ValueError:
+            age = "?"
+        items.append(
+            '<tr><td style="padding:8px 10px 8px 0;border-bottom:1px solid #eee;font-size:13px;font-family:monospace">'
+            f'{escape(q["reference"])}</td><td style="padding:8px 10px;border-bottom:1px solid #eee;font-size:14px">'
+            f'<strong>{escape(q["company"])}</strong><br><span style="color:#6b7280;font-size:12px">{escape(q["full_name"])} - '
+            f'{escape(q["phone"])} - {escape(", ".join(service_labels(q["services"])))}</span></td>'
+            f'<td style="padding:8px 0;border-bottom:1px solid #eee;font-size:13px;color:#9a3412;white-space:nowrap">{age} days</td></tr>')
+    table = f'<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse">{"".join(items)}</table>'
+    n = len(quotes)
+    intro = f"{n} quote request{'s are' if n != 1 else ' is'} still marked <strong>New</strong> after more than 2 days. Oldest first:"
+    return await send_email(to=business_email(), subject=f"Morning follow-up: {n} quote request{'s' if n != 1 else ''} waiting",
+                            html=_layout("Quote requests waiting for follow-up", intro, table, "admin"))
