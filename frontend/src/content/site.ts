@@ -23,7 +23,7 @@ export const NAV = [
 ] as const;
 
 export const APPROVED_DESCRIPTION =
-  "Delivering specialized nondestructive testing (NDT) and advanced material analysis services to the industrial fabrication, piping, petrochemical, and oil & gas industries, with an uncompromising commitment to technical precision, quality, and compliance with applicable industry standards.";
+  "Specialized nondestructive testing (NDT) and advanced material analysis services for the industrial fabrication, piping, petrochemical, and oil & gas industries - delieverd with uncompromising commitment to technical precision, quality, and full compliance with industry standards.";
 
 export const COMPANY_INTRO =
   "Victor Technical Resources LLC (VTR NDT) provides specialized nondestructive testing, material analysis, and industrial inspection services to fabrication shops, piping contractors, petrochemical facilities, and the oil & gas industry. Backed by more than 13 years of industry experience, VTR focuses on delivering accurate inspection results, dependable documentation, and responsive service to support project quality and material integrity.";
