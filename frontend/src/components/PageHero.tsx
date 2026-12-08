@@ -1,7 +1,8 @@
+import { asset } from "@/lib/asset";
 import type { ReactNode } from "react";
 
 /** Dark image banner used at the top of inner pages. */
-export default function PageHero({ overline, title, children, image = "/img/hero.webp", testId }: { overline: string; title: string; children?: ReactNode; image?: string; testId: string }) {
+export default function PageHero({ overline, title, children, image = asset("/img/hero.webp"), testId }: { overline: string; title: string; children?: ReactNode; image?: string; testId: string }) {
   return (
     <section className="relative isolate overflow-hidden bg-vtr-black" data-testid={testId}>
       <img src={image} alt="" aria-hidden className="absolute inset-0 -z-10 h-full w-full object-cover object-right opacity-70" />

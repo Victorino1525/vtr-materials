@@ -1,3 +1,4 @@
+import { asset } from "@/lib/asset";
 import { Link } from "react-router-dom";
 import Seo from "@/components/Seo";
 import PageHero from "@/components/PageHero";
@@ -14,7 +15,7 @@ export default function Industries() {
         title="Industries Served | Oil & Gas, Petrochemical, Refineries, Fabrication | VTR NDT"
         description="NDT and material verification for oil & gas, petrochemical, refineries, industrial fabrication, piping & mechanical contractors, construction, manufacturing and turnarounds in Southeast Texas."
       />
-      <PageHero overline="Industries Served" title="Built for Industrial Work" image="/img/ind-petrochem.webp" testId="industries-hero">
+      <PageHero overline="Industries Served" title="Built for Industrial Work" image={asset("/img/ind-petrochem.webp")} testId="industries-hero">
         Testing and documentation that fit the pace and quality expectations of Gulf Coast industry.
       </PageHero>
       <section className="bg-white">

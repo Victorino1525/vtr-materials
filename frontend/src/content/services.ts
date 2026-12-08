@@ -1,3 +1,4 @@
+import { asset } from "@/lib/asset";
 import { Atom, Sparkle, AudioWaveform, Diamond, Magnet, Droplet, Layers, type LucideIcon } from "lucide-react";
 
 // Service catalog. Slugs must match backend/lib/catalog.py. Add a service here (and in catalog.py) to publish it.
@@ -23,7 +24,7 @@ export const SERVICES: Service[] = [
     name: "Positive Material Identification (PMI/XRF)",
     short: "PMI / XRF",
     icon: Atom,
-    image: "/img/pmi.webp",
+    image: asset("/img/pmi.webp"),
     alt: "Technician using a handheld XRF analyzer on a stainless steel pipe weld",
     summary: "Fast, nondestructive alloy identification and elemental composition analysis using handheld X-ray fluorescence.",
     description: [
@@ -56,7 +57,7 @@ export const SERVICES: Service[] = [
     name: "LIBS Testing (Laser-Induced Breakdown Spectroscopy)",
     short: "LIBS",
     icon: Sparkle,
-    image: "/img/libs.webp",
+    image: asset("/img/libs.webp"),
     alt: "Portable LIBS laser analyzer testing a metal flange surface",
     summary: "Portable laser-based elemental analysis for alloy identification and grade verification in the field.",
     description: [
@@ -85,7 +86,7 @@ export const SERVICES: Service[] = [
     name: "Optical Emission Spectroscopy (OES)",
     short: "OES",
     icon: AudioWaveform,
-    image: "/img/oes.webp",
+    image: asset("/img/oes.webp"),
     alt: "Mobile optical emission spectrometer analyzing a carbon steel pipe spool",
     summary: "Detailed chemical composition analysis, including carbon determination, for alloy and specification verification.",
     description: [
@@ -115,7 +116,7 @@ export const SERVICES: Service[] = [
     name: "Hardness Testing",
     short: "Hardness Testing",
     icon: Diamond,
-    image: "/img/hardness.webp",
+    image: asset("/img/hardness.webp"),
     alt: "Portable hardness tester probe on a ground steel pipe weld",
     summary: "Portable hardness measurements on welds, base metal and heat-affected zones, verified against your specifications.",
     description: [
@@ -146,7 +147,7 @@ export const SERVICES: Service[] = [
     name: "Ferrite Testing",
     short: "Ferrite Testing",
     icon: Magnet,
-    image: "/img/ferrite.webp",
+    image: asset("/img/ferrite.webp"),
     alt: "Handheld ferrite measurement probe on a stainless steel weld bead",
     summary: "Ferrite content measurement on stainless steel welds and base material using the Fischer FERITSCOPE FMP30.",
     description: [
@@ -176,7 +177,7 @@ export const SERVICES: Service[] = [
     name: "Material Verification & Traceability",
     short: "Material Verification",
     icon: Layers,
-    image: "/img/traceability.webp",
+    image: asset("/img/traceability.webp"),
     alt: "Pipe spools and flanges marked with heat numbers in a fabrication yard",
     summary: "Heat number verification, component identification and organized documentation that connects every result to the right part.",
     description: [
