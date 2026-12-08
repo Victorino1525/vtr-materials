@@ -1,3 +1,4 @@
+import { asset } from "@/lib/asset";
 import { Link } from "react-router-dom";
 import { Award, ClipboardCheck, Compass, Factory } from "lucide-react";
 import Seo from "@/components/Seo";
@@ -32,7 +33,7 @@ export default function About() {
         title="About VTR NDT | Victor Technical Resources LLC, Southeast Texas"
         description="Victor Technical Resources LLC (VTR NDT) delivers NDT, material analysis and industrial inspection backed by 13+ years of industry experience in Southeast Texas."
       />
-      <PageHero overline="About Us" title="Victor Technical Resources LLC" testId="about-hero" image="/img/ind-refinery.webp" />
+      <PageHero overline="About Us" title="Victor Technical Resources LLC" testId="about-hero" image={asset("/img/ind-refinery.webp")} />
       <section className="bg-white" data-testid="about-intro">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16 lg:py-20 grid gap-10 lg:grid-cols-[1.3fr_1fr] lg:items-center">
           <Reveal>

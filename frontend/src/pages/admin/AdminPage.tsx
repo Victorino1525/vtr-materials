@@ -1,3 +1,4 @@
+import { asset } from "@/lib/asset";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Show, UserButton, useAuth } from "@clerk/react";
@@ -51,7 +52,7 @@ function Dashboard() {
     <div className="min-h-screen bg-gray-100 lg:grid lg:grid-cols-[250px_1fr]" data-testid="admin-dashboard">
       <aside className="bg-[#111111] text-gray-300 lg:min-h-screen lg:sticky lg:top-0 flex lg:flex-col">
         <div className="hidden lg:block px-6 py-6 border-b border-white/10">
-          <img src="/img/vtr-logo-light.png" alt="VTR logo" className="h-9 w-auto" />
+          <img src={asset("/img/vtr-logo-light.png")} alt="VTR logo" className="h-9 w-auto" />
           <p className="mt-2 eyebrow text-[10px] text-vtr-bright">Admin Dashboard</p>
         </div>
         <nav className="flex lg:flex-col gap-1 p-2 lg:p-4 overflow-x-auto flex-1" aria-label="Admin">

@@ -1,3 +1,4 @@
+import { asset } from "@/lib/asset";
 import { Link } from "react-router-dom";
 import { Cog, ShieldCheck, HardHat, Handshake, ArrowUpRight, MapPin, CheckCircle2 } from "lucide-react";
 import Seo from "@/components/Seo";
@@ -26,7 +27,7 @@ export default function Home() {
       {/* HERO — matches approved design */}
       <section className="relative isolate overflow-hidden bg-vtr-black" data-testid="home-hero">
         <img
-          src="/img/hero.webp"
+          src={asset("/img/hero.webp")}
           alt="Refinery towers at sunset behind polished stainless steel piping with a large bolted flange"
           className="absolute inset-0 -z-20 h-full w-full object-cover object-[70%_center]"
           fetchPriority="high"
@@ -179,7 +180,7 @@ export default function Home() {
           </Reveal>
           <Reveal delay={0.1} className="relative">
             <div className="absolute -top-4 -left-4 h-24 w-24 border-t-4 border-l-4 border-vtr-gold" aria-hidden />
-            <img src="/img/traceability.webp" alt="Pipe spools marked with heat numbers ready for material verification" loading="lazy" className="relative w-full aspect-[4/3] object-cover rounded-md shadow-xl" />
+            <img src={asset("/img/traceability.webp")} alt="Pipe spools marked with heat numbers ready for material verification" loading="lazy" className="relative w-full aspect-[4/3] object-cover rounded-md shadow-xl" />
             <div className="absolute -bottom-6 right-4 sm:right-6 bg-vtr-black text-white p-5 rounded-md shadow-xl max-w-[260px] border-l-4 border-vtr-gold">
               <div className="flex items-center gap-2 text-vtr-bright font-heading font-semibold"><MapPin className="h-4 w-4" /> {SITE.region}</div>
               <p className="mt-1 text-sm text-gray-300">Beaumont · Port Arthur · Orange — and projects outside the region.</p>

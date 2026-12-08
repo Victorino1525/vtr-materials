@@ -1,3 +1,4 @@
+import { asset } from "@/lib/asset";
 import { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { Menu, ChevronRight, Mail, Phone } from "lucide-react";
@@ -10,7 +11,7 @@ export function Logo({ light = false, compact = false }: { light?: boolean; comp
   return (
     <Link to="/" className="flex items-center gap-3 sm:gap-4 shrink-0" data-testid="header-logo-link" aria-label="VTR NDT — Victor Technical Resources LLC home">
       <img
-        src={light ? "/img/vtr-logo-light.png" : "/img/vtr-logo.png"}
+        src={asset(light ? "/img/vtr-logo-light.png" : "/img/vtr-logo.png")}
         alt="VTR logo"
         width={716}
         height={199}
