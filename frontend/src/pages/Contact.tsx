@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Mail, Phone, Globe, MapPin, Loader2 } from "lucide-react";
 import Seo from "@/components/Seo";
 import PageHero from "@/components/PageHero";
@@ -8,8 +8,9 @@ import { QuoteButton, OutlineButton } from "@/components/CtaButtons";
 import { Field, Honeypot, inputCls, EMAIL_RE, PHONE_RE } from "@/components/forms/Fields";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { apiPost, errorMessage } from "@/lib/api";
-import type { ContactCreate, SubmissionReceipt } from "@/lib/types";
+import { errorMessage } from "@/lib/api";
+import { sendForm } from "@/lib/forms";
+import type { ContactCreate } from "@/lib/types";
 import { SITE } from "@/content/site";
 import { useSiteConfig, telHref } from "@/lib/useSiteConfig";
 
@@ -24,7 +25,7 @@ export default function Contact() {
   const set = (k: keyof typeof f) => (v: string) => setF((p) => ({ ...p, [k]: v }));
 
   const m = useMutation({
-    mutationFn: (body: ContactCreate) => apiPost<SubmissionReceipt>("/contact", body),
+    mutationFn: (body: ContactCreate) => sendForm("contact", body),
     onSuccess: (r) => navigate(`/confirmation?type=contact&ref=${encodeURIComponent(r.reference)}`, { state: r }),
   });
 
@@ -102,7 +103,7 @@ export default function Contact() {
             <button type="submit" disabled={m.isPending} className="inline-flex items-center gap-2 gold-gradient rounded-md px-7 py-3.5 font-heading font-semibold text-vtr-black disabled:opacity-60 transition-[transform,filter] hover:-translate-y-0.5 hover:brightness-105" data-testid="contact-submit-button">
               {m.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : null} {m.isPending ? "Sending…" : "Send Message"}
             </button>
-            <p className="text-xs text-gray-500">By submitting, you agree to our <a href="/privacy" className="underline">privacy policy</a>.</p>
+            <p className="text-xs text-gray-500">By submitting, you agree to our <Link to="/privacy" className="underline">privacy policy</Link>.</p>
           </form>
         </div>
       </section>

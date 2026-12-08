@@ -6,12 +6,12 @@ import { useSiteConfig } from "@/lib/useSiteConfig";
 export default function Privacy() {
   const { email } = useSiteConfig();
   const sections: [string, string][] = [
-    ["Information we collect", "When you submit a quote request, demo request or contact message, we collect the details you provide — such as your name, company, email, phone number, project information and any files you attach (drawings, specifications, material lists, photographs or other documents)."],
+    ["Information we collect", "When you submit a quote request, demo request or contact message, we collect the details you provide — such as your name, company, email, phone number and project information."],
     ["How we use it", "We use this information only to respond to your inquiry, prepare quotes, schedule demonstrations or services, and communicate with you about your project. We do not sell your information."],
-    ["Your documents", "Uploaded files are stored privately and are accessible only to authorized VTR staff through a password-protected administrative system. They are never visible to other customers or the public."],
-    ["Email communications", "We send transactional emails related to your submission (for example, acknowledgments and demo status updates) through a third-party email delivery provider. We do not send marketing emails from these forms."],
-    ["Security", "The website uses encrypted HTTPS connections in production, server-side validation, spam protection and access controls on administrative functions. No method of transmission or storage is completely secure, but we take reasonable measures to protect your information."],
-    ["Data retention", "We keep submissions for as long as needed to respond to your inquiry, perform related work and maintain reasonable business records. Authorized staff can permanently delete requests and their attachments when they are no longer needed. You may ask us to delete your information at any time."],
+    ["How submissions are delivered", "Form submissions are delivered to VTR by email through Web3Forms, a third-party form service. Documents you email to us are used only for your request."],
+    ["Email communications", "We reply by email about your submission. We do not send marketing emails from these forms."],
+    ["Security", "The website uses encrypted HTTPS connections. No method of transmission or storage is completely secure, but we take reasonable measures to protect your information."],
+    ["Data retention", "We keep submissions for as long as needed to respond to your inquiry, perform related work and maintain reasonable business records. You may ask us to delete your information at any time."],
     ["Your choices", `To request access to, correction of, or deletion of your information, email ${SITE.email}.`],
   ];
   return (
