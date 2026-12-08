@@ -20,6 +20,11 @@ export async function sendForm(kind: SubmissionReceipt["kind"], data: QuoteCreat
     message[key] = Array.isArray(value) ? value.map(serviceLabel).join(", ") : (labels[key]?.[value] ?? value);
   }
 
+  if (message.subject) {
+    message.topic = message.subject; // "subject" is used for the email subject line below
+    delete message.subject;
+  }
+
   const res = await fetch("https://api.web3forms.com/submit", {
     method: "POST",
     headers: { "Content-Type": "application/json", Accept: "application/json" },
