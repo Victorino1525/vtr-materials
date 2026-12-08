@@ -24,7 +24,6 @@ export default function SiteFooter() {
                 <Link to={n.to} className="hover:text-vtr-bright transition-colors" data-testid={`footer-link-${n.label.toLowerCase()}`}>{n.label}</Link>
               </li>
             ))}
-            <li><Link to="/status" className="hover:text-vtr-bright transition-colors" data-testid="footer-link-status">Check Request Status</Link></li>
             <li><Link to="/privacy" className="hover:text-vtr-bright transition-colors" data-testid="footer-link-privacy">Privacy Policy</Link></li>
           </ul>
         </div>

@@ -5,12 +5,12 @@ import { Loader2, Building2, MonitorPlay, Info } from "lucide-react";
 import Seo from "@/components/Seo";
 import PageHero from "@/components/PageHero";
 import { Field, Honeypot, ServiceChecklist, inputCls, EMAIL_RE, PHONE_RE } from "@/components/forms/Fields";
-import FileDropzone from "@/components/forms/FileDropzone";
 import DatePickerField from "@/components/forms/DatePickerField";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { apiUpload, errorMessage } from "@/lib/api";
-import type { DemoCreate, SubmissionReceipt } from "@/lib/types";
+import { errorMessage } from "@/lib/api";
+import { sendForm } from "@/lib/forms";
+import type { DemoCreate } from "@/lib/types";
 import { DEMO_TIME_LABELS, serviceBySlug } from "@/content/services";
 import { useSiteConfig } from "@/lib/useSiteConfig";
 import { cn } from "@/lib/utils";
@@ -25,13 +25,12 @@ export default function Demo() {
   const [f, setF] = useState({ full_name: "", company: "", email: "", phone: "", preferred_date: "", preferred_time: "", location: "", comments: "" });
   const [mode, setMode] = useState<"onsite" | "virtual">("onsite");
   const [services, setServices] = useState<string[]>(pre && serviceBySlug(pre) ? [pre] : []);
-  const [files, setFiles] = useState<File[]>([]);
   const [hp, setHp] = useState("");
   const [errors, setErrors] = useState<Partial<Record<Key, string>>>({});
   const set = (k: keyof typeof f) => (v: string) => setF((p) => ({ ...p, [k]: v }));
 
   const m = useMutation({
-    mutationFn: (fd: FormData) => apiUpload<SubmissionReceipt>("/demos", fd),
+    mutationFn: (body: DemoCreate) => sendForm("demo", body),
     onSuccess: (r) => navigate(`/confirmation?type=demo&ref=${encodeURIComponent(r.reference)}`, { state: r }),
   });
 
@@ -53,10 +52,7 @@ export default function Demo() {
       preferred_date: f.preferred_date, preferred_time: f.preferred_time, location: f.location, mode,
       comments: f.comments || null, website: hp || null,
     };
-    const fd = new FormData();
-    fd.append("data", JSON.stringify(body));
-    files.forEach((file) => fd.append("files", file));
-    m.mutate(fd);
+    m.mutate(body);
   };
 
   const input = (k: "full_name" | "company" | "email" | "phone", label: string, props: Record<string, string> = {}) => (
@@ -126,10 +122,7 @@ export default function Demo() {
             <Field id="demo-comments" label="Additional comments">
               <Textarea id="demo-comments" rows={4} className="bg-white border-gray-300" value={f.comments} onChange={(e) => set("comments")(e.target.value)} data-testid="demo-comments-input" />
             </Field>
-            <div>
-              <p className="text-sm font-semibold text-vtr-black mb-2">Attachment <span className="font-normal text-gray-400">(optional)</span></p>
-              <FileDropzone files={files} onChange={setFiles} testId="demo-files" />
-            </div>
+            <p className="text-sm text-gray-600">Have drawings, specs or photos? Email them to <a href="mailto:Victor@VTRNDT.com" className="underline">Victor@VTRNDT.com</a> with your reference number.</p>
           </fieldset>
           {m.isError ? <p className="rounded-md bg-red-50 border border-red-200 p-4 text-sm text-red-700" role="alert" data-testid="demo-submit-error">{errorMessage(m.error)}</p> : null}
           {Object.keys(errors).length ? <p className="text-sm text-red-600" role="alert" data-testid="demo-validation-summary">Please correct the highlighted fields above.</p> : null}

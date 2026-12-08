@@ -1,17 +1,17 @@
 import { useState, type FormEvent } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { useNavigate, useSearchParams } from "react-router-dom";
-import { Loader2, ShieldCheck } from "lucide-react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Loader2 } from "lucide-react";
 import Seo from "@/components/Seo";
 import PageHero from "@/components/PageHero";
 import { Field, Honeypot, ServiceChecklist, inputCls, EMAIL_RE, PHONE_RE } from "@/components/forms/Fields";
-import FileDropzone from "@/components/forms/FileDropzone";
 import DatePickerField from "@/components/forms/DatePickerField";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { apiUpload, errorMessage } from "@/lib/api";
-import type { QuoteCreate, SubmissionReceipt } from "@/lib/types";
+import { errorMessage } from "@/lib/api";
+import { sendForm } from "@/lib/forms";
+import type { QuoteCreate } from "@/lib/types";
 import { serviceBySlug, URGENCY_LABELS } from "@/content/services";
 import { useSiteConfig } from "@/lib/useSiteConfig";
 
@@ -27,13 +27,12 @@ export default function Quote() {
     preferred_date: "", estimated_quantity: "", specifications: "", urgency: "",
   });
   const [services, setServices] = useState<string[]>(pre && serviceBySlug(pre) ? [pre] : []);
-  const [files, setFiles] = useState<File[]>([]);
   const [hp, setHp] = useState("");
   const [errors, setErrors] = useState<Partial<Record<Key, string>>>({});
   const set = (k: keyof typeof f) => (v: string) => setF((p) => ({ ...p, [k]: v }));
 
   const m = useMutation({
-    mutationFn: (fd: FormData) => apiUpload<SubmissionReceipt>("/quotes", fd),
+    mutationFn: (body: QuoteCreate) => sendForm("quote", body),
     onSuccess: (r) => navigate(`/confirmation?type=quote&ref=${encodeURIComponent(r.reference)}`, { state: r }),
   });
 
@@ -58,10 +57,7 @@ export default function Quote() {
       preferred_date: f.preferred_date || null, estimated_quantity: f.estimated_quantity || null,
       specifications: f.specifications || null, urgency: (f.urgency || null) as QuoteCreate["urgency"], website: hp || null,
     };
-    const fd = new FormData();
-    fd.append("data", JSON.stringify(body));
-    files.forEach((file) => fd.append("files", file));
-    m.mutate(fd);
+    m.mutate(body);
   };
 
   const input = (k: Key, label: string, props: Record<string, string> = {}) => (
@@ -72,7 +68,7 @@ export default function Quote() {
 
   return (
     <>
-      <Seo title="Request a Quote | NDT & PMI Testing Southeast Texas | VTR NDT" description="Request a quote for PMI/XRF, LIBS, OES, hardness, ferrite, liquid penetrant testing or material verification. Upload drawings and specs — no account needed." />
+      <Seo title="Request a Quote | NDT & PMI Testing Southeast Texas | VTR NDT" description="Request a quote for PMI/XRF, LIBS, OES, hardness, ferrite, liquid penetrant testing or material verification. No account needed." />
       <PageHero overline="Request a Quote" title="Tell us about your project" testId="quote-hero">
         No account needed. Submit your request and you'll receive a reference number immediately.
       </PageHero>
@@ -123,13 +119,7 @@ export default function Quote() {
             </Field>
           </fieldset>
 
-          <fieldset className="rounded-md bg-white border border-gray-200 p-6 sm:p-8 space-y-4">
-            <legend className="sr-only">Attachments</legend>
-            <h2 className="font-heading text-xl font-bold text-vtr-black flex items-center gap-3"><span className="flex h-8 w-8 items-center justify-center rounded bg-vtr-black text-vtr-bright text-sm">3</span> Attachments <span className="font-normal text-sm text-gray-400">(optional)</span></h2>
-            <p className="text-sm text-gray-600">Drawings, material lists, specifications, photos or other relevant documents.</p>
-            <FileDropzone files={files} onChange={setFiles} testId="quote-files" />
-            <p className="flex items-center gap-2 text-xs text-gray-500"><ShieldCheck className="h-4 w-4 text-vtr-gold" /> Files are stored privately and are only accessible to VTR staff.</p>
-          </fieldset>
+          <p className="text-sm text-gray-600">Have drawings, specs or photos? Email them to <a href="mailto:Victor@VTRNDT.com" className="underline">Victor@VTRNDT.com</a> with your reference number.</p>
 
           {m.isError ? <p className="rounded-md bg-red-50 border border-red-200 p-4 text-sm text-red-700" role="alert" data-testid="quote-submit-error">{errorMessage(m.error)}</p> : null}
           {Object.keys(errors).length ? <p className="text-sm text-red-600" role="alert" data-testid="quote-validation-summary">Please correct the highlighted fields above.</p> : null}
@@ -137,7 +127,7 @@ export default function Quote() {
             <button type="submit" disabled={m.isPending} className="inline-flex items-center justify-center gap-2 gold-gradient slant-btn px-10 py-4 font-heading text-lg font-semibold text-vtr-black disabled:opacity-60 transition-[transform,filter] hover:-translate-y-0.5 hover:brightness-105" data-testid="quote-submit-button">
               {m.isPending ? <Loader2 className="h-5 w-5 animate-spin" /> : null} {m.isPending ? "Submitting…" : "Submit Quote Request"}
             </button>
-            <p className="text-xs text-gray-500">By submitting, you agree to our <a href="/privacy" className="underline">privacy policy</a>.</p>
+            <p className="text-xs text-gray-500">By submitting, you agree to our <Link to="/privacy" className="underline">privacy policy</Link>.</p>
           </div>
         </form>
       </section>
