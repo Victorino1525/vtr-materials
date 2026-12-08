@@ -4,7 +4,7 @@ import { DEMO_MODE_LABELS, DEMO_TIME_LABELS, serviceLabel, URGENCY_LABELS } from
 import type { ContactCreate, DemoCreate, QuoteCreate, SubmissionReceipt } from "@/lib/types";
 
 // Public access key from web3forms.com, registered to Victor@VTRNDT.com. Safe to commit.
-const ACCESS_KEY = "";
+const ACCESS_KEY = "bfea2f7c-3880-49c2-91b0-b98b5a0f0e2d";
 
 const FALLBACK = "We couldn't send your request. Please email Victor@VTRNDT.com.";
 
