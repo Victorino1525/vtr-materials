@@ -34,9 +34,10 @@ if (!hotReloadDisabled) {
 }
 
 // https://vite.dev/config/
-export default defineConfig(async () => {
+export default defineConfig(async ({ command }) => {
   const emergentOverlay = await loadEmergentOverlay();
   return {
+    base: command === "build" ? "/vtr-materials/" : "/",
     plugins: [
       react(),
       tailwindcss(),
